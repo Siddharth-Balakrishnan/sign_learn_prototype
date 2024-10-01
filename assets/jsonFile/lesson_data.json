@@ -1,0 +1,16 @@
+[
+  {
+    "title": "Sign Alphabets",
+    "imageUrl": "assets/images/welcome_screen.png",
+    "lessonCount": "28 lessons",
+    "duration": "2h 30min",
+    "rating": 4.9
+  },
+  {
+    "title": "Communication Skills",
+    "imageUrl": "assets/images/welcome_screen.png",
+    "lessonCount": "20 lessons",
+    "duration": "8h 30min",
+    "rating": 4.5
+  }
+]

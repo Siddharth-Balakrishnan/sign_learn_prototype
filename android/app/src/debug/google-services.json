@@ -1,0 +1,29 @@
+  {
+  "project_info": {
+    "project_number": "384079381257",
+    "project_id": "signlearnauthprototype",
+    "storage_bucket": "signlearnauthprototype.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384079381257:android:5d6b27e415e905abcf49d8",
+        "android_client_info": {
+          "package_name": "com.example.sign_learn_prototype"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdASLDVeMk_ifOPyHIBqyNdCon6vu-QEg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
