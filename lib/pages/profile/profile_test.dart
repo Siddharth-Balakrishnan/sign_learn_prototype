@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ProfileTest extends StatefulWidget {
+  const ProfileTest({super.key});
+
   @override
   _ProfileTestState createState() => _ProfileTestState();
 }

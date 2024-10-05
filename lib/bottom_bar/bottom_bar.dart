@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
 import 'package:sign_learn_prototype/pages/dashboard/dashboard.dart';
 import 'package:sign_learn_prototype/pages/education/quick_translate_test.dart';
 import 'package:sign_learn_prototype/pages/profile/profile_test.dart';
@@ -18,7 +17,7 @@ class _MainScreenState extends State<MainScreen> {
   final List<Widget> _pages = [
     Dashboard(),            // Dashboard for index 0
     VideoPlaylistScreen(),   // Video section for index 1
-    QuickTranslate(),        // Quick Translate for index 2
+    QuickTranslateTest(),        // Quick Translate for index 2
     ProfileTest(),           // Profile for index 3
   ];
 

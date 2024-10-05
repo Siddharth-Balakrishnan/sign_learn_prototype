@@ -28,7 +28,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  int _selectedIndex = 0; // Initialize with QuickTranslate as default
+  final int _selectedIndex = 0; // Initialize with QuickTranslate as default
 
   // Method to handle bottom navigation bar taps
 
@@ -53,7 +53,7 @@ class _MyAppState extends State<MyApp> {
         '/testhomepage': (context) => TempHomePage(),
         '/videoslist': (context) => VideoPlaylistScreen(),
         '/profile': (context) => ProfileTest(),
-        '/quicktranslate': (context) => QuickTranslate(),
+        '/quicktranslate': (context) => QuickTranslateTest(),
         '/languageEssentials': (context) => VideoList(),
         '/communicationBasics': (context) => LessonPage(lessonTitle: 'Communication Basics'),
         '/signLanguagePractices': (context) => LessonPage(lessonTitle: 'Sign Language Practices'),

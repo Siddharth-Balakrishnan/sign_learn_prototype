@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-class QuickTranslate extends StatefulWidget {
+class QuickTranslateTest extends StatefulWidget {
+  const QuickTranslateTest({super.key});
+
   @override
-  _QuickTranslateState createState() => _QuickTranslateState();
+  _QuickTranslateTestState createState() => _QuickTranslateTestState();
 }
 
-class _QuickTranslateState extends State<QuickTranslate> {
+class _QuickTranslateTestState extends State<QuickTranslateTest> {
   int _selectedIndex = 2; // Initialize with the correct index for QuickTranslate
 
   void _onItemTapped(int index) {

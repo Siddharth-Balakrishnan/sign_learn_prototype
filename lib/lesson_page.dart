@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class LessonPage extends StatefulWidget {
   final String lessonTitle;
 
-  const LessonPage({required this.lessonTitle});
+  const LessonPage({super.key, required this.lessonTitle});
 
   @override
   State<LessonPage> createState() => _LessonPageState();

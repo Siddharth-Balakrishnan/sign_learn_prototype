@@ -1,7 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:sign_learn_prototype/pages/dashboard/dashboard.dart';
-import 'package:sign_learn_prototype/pages/start_up/start_page_3.dart';
 import 'package:sign_learn_prototype/pages/start_up/start_up_page.dart';
 import 'package:sign_learn_prototype/testing/test_home_page.dart';
 

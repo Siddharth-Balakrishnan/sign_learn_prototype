@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sign_learn_prototype/authentication/auth_services.dart';
 
 class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
   @override
   _LoginPageState createState() => _LoginPageState();
 }

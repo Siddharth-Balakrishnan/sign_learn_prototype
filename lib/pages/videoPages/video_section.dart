@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class VideoPlaylistScreen extends StatefulWidget {
+  const VideoPlaylistScreen({super.key});
+
   @override
   State<VideoPlaylistScreen> createState() => _VideoPlaylistScreenState();
 }
@@ -167,7 +169,7 @@ class _VideoPlaylistScreenState extends State<VideoPlaylistScreen> {
 class VideoListItem extends StatelessWidget {
   final Map<String, dynamic> videoData;
 
-  const VideoListItem({required this.videoData});
+  const VideoListItem({super.key, required this.videoData});
 
   @override
   Widget build(BuildContext context) {
