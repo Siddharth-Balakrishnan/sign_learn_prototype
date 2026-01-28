@@ -42,6 +42,7 @@ class _ProfileTestState extends State<ProfileTest> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: Text(
           'Profile Test',

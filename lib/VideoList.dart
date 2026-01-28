@@ -3,10 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sign_learn_prototype/VideoDataModel.dart';
 import 'package:sign_learn_prototype/YTVideoPlayerPage.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
 
-class VideoList extends StatelessWidget {
+class VideoList extends StatefulWidget {
   const VideoList({super.key});
+
+  @override
+  State<VideoList> createState() => _VideoListState();
+}
+
+class _VideoListState extends State<VideoList> {
+  int _selectedIndex = 1; // Learn tab index
 
   Future<List<VideoDataModel>> readJsonData() async {
     try {
@@ -19,9 +26,37 @@ class VideoList extends StatelessWidget {
     }
   }
 
+  void _onItemTapped(int index) {
+    String routeName;
+    switch (index) {
+      case 0:
+        routeName = '/dashboard';
+        break;
+      case 1:
+        routeName = '/videolist';
+        break;
+      case 2:
+        routeName = '/quicktranslate';
+        break;
+      case 3:
+        routeName = '/profile';
+        break;
+      default:
+        routeName = '/dashboard';
+        break;
+    }
+    if (index != _selectedIndex) {
+      setState(() {
+        _selectedIndex = index;
+      });
+      Navigator.pushReplacementNamed(context, routeName);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -47,6 +82,8 @@ class VideoList extends StatelessWidget {
             } else if (data.hasData && data.data!.isNotEmpty) {
               var items = data.data!;
               return ListView.builder(
+                padding: const EdgeInsets.only(
+                    bottom: 100), // Add padding for navbar
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   return GestureDetector(
@@ -103,6 +140,10 @@ class VideoList extends StatelessWidget {
             }
           },
         ),
+      ),
+      bottomNavigationBar: BottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
