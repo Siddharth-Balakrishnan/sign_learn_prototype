@@ -14,52 +14,81 @@ class _SignUpPageState extends State<SignUpPage> {
   bool obscurePassword = true;
   bool agreeToTerms = false;
 
-  void _showErrorDialog(BuildContext context) {
+  void signupUser() async {
+    String email = emailController.text.trim();
+    String password = passwordController.text.trim();
+
+    final emailRegex =
+        RegExp(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
+    final passwordRegex = RegExp(r"^(?=.*\d).{8,}$");
+
+    if (!emailRegex.hasMatch(email)) {
+      _showErrorDialogWithMessage(
+          context, 'Please enter a valid email address.');
+      return;
+    }
+
+    if (!passwordRegex.hasMatch(password)) {
+      _showErrorDialogWithMessage(context,
+          'Password must be at least 8 characters long and contain at least one number.');
+      return;
+    }
+
+    if (!agreeToTerms) {
+      _showErrorDialogWithMessage(
+          context, 'Kindly agree to the terms before creating an account.');
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return const Center(
+            child: CircularProgressIndicator(color: Color(0xFF4695F1)));
+      },
+    );
+
+    try {
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      Navigator.pop(context); // Close loading
+      Navigator.pushReplacementNamed(context, '/signupsuccess');
+    } on FirebaseAuthException catch (e) {
+      Navigator.pop(context);
+      if (e.code == 'email-already-in-use') {
+        _showErrorDialogWithMessage(context, 'This email is already in use.');
+      } else if (e.code == 'weak-password') {
+        _showErrorDialogWithMessage(context, 'The password is too weak.');
+      } else {
+        _showErrorDialogWithMessage(context, 'An error occurred: ${e.message}');
+      }
+    } catch (e) {
+      Navigator.pop(context);
+      _showErrorDialogWithMessage(context, 'An unknown error occurred.');
+    }
+  }
+
+  void _showErrorDialogWithMessage(BuildContext context, String message) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          backgroundColor: Colors.red.shade500.withOpacity(0.8),
-          title: Row(
-            children: [
-              Icon(
-                Icons.error_outline,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Oops!',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          content: const Text(
-            'Kindly agree to the terms before creating an account.',
-            style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Poppins',
-              color: Colors.white,
-            ),
-          ),
-          actions: <Widget>[
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text('Oops!',
+              style: TextStyle(
+                  fontWeight: FontWeight.bold, fontFamily: 'Poppins')),
+          content: Text(message, style: const TextStyle(fontFamily: 'Poppins')),
+          actions: [
             TextButton(
-              child: const Text(
-                'OK',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
+              child: const Text('OK',
+                  style: TextStyle(
+                      color: Color(0xFF4695F1), fontWeight: FontWeight.bold)),
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         );
@@ -70,454 +99,268 @@ class _SignUpPageState extends State<SignUpPage> {
   void _termsAndConditions(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text("Terms & Conditions",
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const SingleChildScrollView(
+          child: Text(
+            "By using this app, you agree to our policies regarding data usage and learning progress tracking. We value your privacy and aim to provide the best sign language learning experience.",
+            style: TextStyle(fontFamily: 'Poppins'),
           ),
-          backgroundColor: Colors.white.withOpacity(0.9),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  'Terms and Conditions',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close, color: Colors.black),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          ),
-          content: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.6,
-            ),
-            child: SingleChildScrollView(
-              child: Text(
-                'Effective Date: [Date]\n\n'
-                'Welcome to [App Name]! By using our app, you agree to these Terms and Conditions.\n\n'
-                '1. Acceptance\n'
-                'By using [App Name], you accept these Terms. If you disagree, do not use the app.\n\n'
-                '2. Changes\n'
-                'We may update these Terms. Continued use of the app means you accept any changes.\n\n'
-                '3. Eligibility\n'
-                'You must be at least [age] years old to use the app.\n\n'
-                '4. Account\n'
-                'You may need to create an account. Keep your account details secure and notify us of any unauthorized use.\n\n'
-                '5. Prohibited Use\n'
-                'Do not use the app for illegal purposes, disrupt its operation, or impersonate others.\n\n'
-                '6. Content\n'
-                'The app\'s content is our property. Do not reproduce or distribute it without permission.\n\n'
-                '7. Privacy\n'
-                'Your use of the app is governed by our [Privacy Policy], available [here].\n\n'
-                '8. Disclaimers\n'
-                'The app is provided "as is" without warranties. We are not liable for any damages arising from its use.\n\n'
-                '9. Indemnification\n'
-                'You agree to indemnify us for any claims related to your use of the app or violation of these Terms.\n\n'
-                '10. Termination\n'
-                'We can terminate your access to the app for any reason.\n\n'
-                '11. Governing Law\n'
-                'These Terms are governed by the laws of [State/Country]. Disputes will be resolved in [City, State/Country].\n\n'
-                '12. Contact\n'
-                'For questions, contact us at [Contact Information].',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void signupUser() async {
-    // Basic input validation before Firebase call
-    String email = emailController.text.trim();
-    String password = passwordController.text.trim();
-
-    // Email validation regex
-    final emailRegex =
-        RegExp(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
-    // Password validation regex (at least 8 characters, at least one number)
-    final passwordRegex = RegExp(r"^(?=.*\d).{8,}$");
-
-    // Email validation
-    if (!emailRegex.hasMatch(email)) {
-      _showErrorDialogWithMessage(
-          context, 'Please enter a valid email address.');
-      return;
-    }
-
-    // Password validation
-    if (!passwordRegex.hasMatch(password)) {
-      _showErrorDialogWithMessage(context,
-          'Password must be at least 8 characters long and contain at least one number.');
-      return;
-    }
-
-    // Show loading spinner
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return const Center(child: CircularProgressIndicator());
-      },
-    );
-
-    try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      // If login is successful, navigate to homepage
-      Navigator.pushReplacementNamed(context, '/signupsuccess');
-    } on FirebaseAuthException catch (e) {
-      // Close the loading dialog
-      Navigator.pop(context);
-
-      // Debug print actual Firebase error code
-      print("FirebaseAuthException: ${e.code}");
-
-      // Handle specific Firebase errors
-      if (e.code == 'email-already-in-use') {
-        _showErrorDialogWithMessage(context, 'This email is already in use.');
-      } else if (e.code == 'invalid-email') {
-        _showErrorDialogWithMessage(context, 'The email format is invalid.');
-      } else if (e.code == 'weak-password') {
-        _showErrorDialogWithMessage(context, 'The password is too weak.');
-      } else if (e.code == 'operation-not-allowed') {
-        _showErrorDialogWithMessage(context, 'Account creation is disabled.');
-      } else {
-        _showErrorDialogWithMessage(
-            context, 'An unexpected error occurred. Please try again.');
-      }
-    } catch (e) {
-      // Catch any other unexpected errors
-      Navigator.pop(context); // Close loading spinner
-      print("Unknown error: $e");
-      _showErrorDialogWithMessage(
-          context, 'An unknown error occurred. Please try again later.');
-    }
-  }
-
-  void _showErrorDialogWithMessage(BuildContext context, String message) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          backgroundColor: Colors.red.withOpacity(0.8),
-          title: Row(
-            children: [
-              Icon(
-                Icons.error_outline,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Oops!',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            message,
-            style: const TextStyle(
-              fontSize: 16,
-              fontFamily: 'Poppins',
-              color: Colors.white,
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text(
-                'OK',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+        ),
+        actions: [
+          TextButton(
+            child: const Text("Close"),
+            onPressed: () => Navigator.pop(context),
+          )
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.blue[200]!, Colors.blue[300]!, Colors.blue[400]!],
-            ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFA8D5FF), Color(0xFF4695F1)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+        ),
+        child: SafeArea(
           child: Column(
             children: [
+              // Header
+              Container(
+                height: 180,
+                padding: const EdgeInsets.symmetric(horizontal: 30),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Create Account",
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                    Text(
+                      "Start your journey with us today",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white.withOpacity(0.9),
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Form
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(vertical: 20, horizontal: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Sign Up',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 32,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Enter your details below & free sign up',
-                        style: TextStyle(
-                          color: Color(0xFF1F1F39),
-                          fontSize: 12,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      const SizedBox(height: 40),
-
-                      // Email Section
-                      const Text(
-                        'Your Email',
-                        style: TextStyle(
-                          color: Color(0xFF1F1F39),
-                          fontSize: 14,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity, // Set width to match button
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(40),
+                      topRight: Radius.circular(40),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 20,
+                        offset: Offset(0, -10),
+                      )
+                    ],
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        _buildLabel("Email Address"),
+                        _buildInputField(
                           controller: emailController,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Colors.grey.shade900.withOpacity(0.4),
-                            hintText: 'Enter your email',
-                            hintStyle: const TextStyle(color: Colors.white),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide.none,
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
-                            ),
-                          ),
+                          hint: "example@mail.com",
+                          icon: Icons.email_outlined,
                         ),
-                      ),
-                      const SizedBox(height: 32),
+                        const SizedBox(height: 25),
+                        _buildLabel("Password"),
+                        _buildInputField(
+                          controller: passwordController,
+                          hint: "••••••••",
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          isPasswordVisible: !obscurePassword,
+                          onTogglePassword: () {
+                            setState(() => obscurePassword = !obscurePassword);
+                          },
+                        ),
+                        const SizedBox(height: 25),
 
-                      // Password Section
-                      const Text(
-                        'Password',
-                        style: TextStyle(
-                          color: Color(0xFF1F1F39),
-                          fontSize: 14,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity, // Set width to match button
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
+                        // Terms
+                        Row(
+                          children: [
+                            SizedBox(
+                              height: 24,
+                              width: 24,
+                              child: Checkbox(
+                                value: agreeToTerms,
+                                onChanged: (val) =>
+                                    setState(() => agreeToTerms = val ?? false),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5)),
+                                activeColor: const Color(0xFF4695F1),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => _termsAndConditions(context),
+                                child: Text(
+                                  "I agree to the Terms & Conditions",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey[600],
+                                    fontFamily: 'Poppins',
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        child: TextField(
-                          controller: passwordController,
-                          obscureText: obscurePassword,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Colors.grey.shade900.withOpacity(0.4),
-                            hintText: 'Enter your password',
-                            hintStyle: const TextStyle(color: Colors.white),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide.none,
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                  color: Colors.blue, width: 2),
-                            ),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                obscurePassword
-                                    ? Icons.visibility
-                                    : Icons.visibility_off,
-                                color: Colors.white,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  obscurePassword = !obscurePassword;
-                                });
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
 
-                      // Terms & Conditions Section
-                      Row(
-                        children: [
-                          Checkbox(
-                            value: agreeToTerms,
-                            onChanged: (bool? value) {
-                              setState(() {
-                                agreeToTerms = value ?? false;
-                              });
-                            },
-                            activeColor: Colors.blue,
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                _termsAndConditions(context);
-                              },
+                        const SizedBox(height: 40),
+
+                        // Sign Up Button
+                        GestureDetector(
+                          onTap: signupUser,
+                          child: Container(
+                            height: 60,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF4695F1), Color(0xFF3B82F6)],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color:
+                                      const Color(0xFF4695F1).withOpacity(0.3),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 8),
+                                )
+                              ],
+                            ),
+                            child: const Center(
                               child: Text(
-                                'By creating an account you agree with our terms & conditions.',
+                                "Sign Up",
                                 style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 12,
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
                                   fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w400,
-                                  decoration: TextDecoration.underline,
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 40),
-
-                      // Create Account Button
-                      SizedBox(
-                        width: double.infinity,
-                        // Ensure width matches text fields
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue, // Button color
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                          ),
-                          onPressed: () {
-                            if (agreeToTerms) {
-                              signupUser();
-                            } else {
-                              _showErrorDialog(context);
-                            }
-                          },
-                          child: const Text(
-                            'Create Account',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Already have an account? ',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 12,
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.pushNamed(context, '/loginpage');
-                            },
-                            child: Text(
-                              'Log In',
+
+                        const SizedBox(height: 40),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              "Already a member? ",
                               style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 12,
-                                fontFamily: 'Poppins',
-                                fontWeight: FontWeight.w400,
-                                decoration: TextDecoration.underline,
+                                  color: Colors.grey, fontFamily: 'Poppins'),
+                            ),
+                            GestureDetector(
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/loginpage'),
+                              child: const Text(
+                                "Sign In",
+                                style: TextStyle(
+                                  color: Color(0xFF4695F1),
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Poppins',
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      )
-                    ],
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 5, bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF2D3142),
+          fontFamily: 'Poppins',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInputField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    bool isPassword = false,
+    bool isPasswordVisible = false,
+    VoidCallback? onTogglePassword,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(18),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: TextFormField(
+        controller: controller,
+        obscureText: isPassword && !isPasswordVisible,
+        style: const TextStyle(fontFamily: 'Poppins'),
+        decoration: InputDecoration(
+          icon: Icon(icon, color: Colors.grey[400], size: 22),
+          hintText: hint,
+          hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
+          border: InputBorder.none,
+          suffixIcon: isPassword
+              ? IconButton(
+                  icon: Icon(
+                    isPasswordVisible
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: Colors.grey[400],
+                    size: 20,
+                  ),
+                  onPressed: onTogglePassword,
+                )
+              : null,
         ),
       ),
     );
