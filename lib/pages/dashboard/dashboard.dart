@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
+import 'package:sign_learn_prototype/services/database.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -30,11 +31,10 @@ class _DashboardState extends State<Dashboard> {
         routeName = '/profile';
         break;
       default:
-        routeName = '/dashboard'; // Default route
+        routeName = '/dashboard';
         break;
     }
 
-    // Update the selected index and navigate
     setState(() {
       _selectedIndex = index;
     });
@@ -48,65 +48,43 @@ class _DashboardState extends State<Dashboard> {
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Poppins',
-              color: Colors.black,
-            ),
-          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          title: Text(title,
+              style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Poppins')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Lesson description
-                Text(
-                  description,
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Poppins',
-                      color: Colors.grey[700]),
-                ),
-                SizedBox(height: 20),
-
-                // Lesson count and duration
-                Text(
-                  'Lessons: $lessonCount',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                      color: Colors.grey[700]),
-                ),
-                SizedBox(height: 10),
-                Text(
-                  'Duration: $duration',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                      color: Colors.grey[700]),
-                ),
-                SizedBox(height: 10),
-
-                // Rating
+                Text(description,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Poppins',
+                        color: Colors.grey[700])),
+                const SizedBox(height: 20),
+                Text('Lessons: $lessonCount',
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: Colors.grey[700])),
+                const SizedBox(height: 10),
+                Text('Duration: $duration',
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: Colors.grey[700])),
+                const SizedBox(height: 10),
                 Row(
                   children: [
-                    Icon(
-                      Icons.star,
-                      color: Colors.yellow,
-                      size: 16,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      rating.toString(),
-                      style:
-                          TextStyle(color: Colors.black, fontFamily: 'Poppins'),
-                    ),
+                    const Icon(Icons.star, color: Colors.yellow, size: 16),
+                    const SizedBox(width: 4),
+                    Text(rating.toString(),
+                        style: const TextStyle(
+                            color: Colors.black, fontFamily: 'Poppins')),
                   ],
                 ),
               ],
@@ -114,32 +92,23 @@ class _DashboardState extends State<Dashboard> {
           ),
           actions: <Widget>[
             TextButton(
-              child: Text(
-                'Proceed',
-                style: TextStyle(
-                  color: Colors.blue,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Poppins',
-                ),
-              ),
+              child: const Text('Proceed',
+                  style: TextStyle(
+                      color: Colors.blue,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Poppins')),
               onPressed: () {
-                Navigator.pop(context); // Close the popup
-                Navigator.pushNamed(
-                    context, lessonRoute); // Navigate to another page
+                Navigator.pop(context);
+                Navigator.pushNamed(context, lessonRoute);
               },
             ),
             TextButton(
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Poppins',
-                ),
-              ),
-              onPressed: () {
-                Navigator.pop(context); // Close the popup
-              },
+              child: const Text('Cancel',
+                  style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Poppins')),
+              onPressed: () => Navigator.pop(context),
             ),
           ],
         );
@@ -154,20 +123,15 @@ class _DashboardState extends State<Dashboard> {
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
-          // Background Gradient
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFA8D5FF),
-                  Color(0xFF4695F1),
-                ],
+                colors: [Color(0xFFA8D5FF), Color(0xFF4695F1)],
               ),
             ),
           ),
-
           if (user != null)
             SafeArea(
               bottom: false,
@@ -176,7 +140,6 @@ class _DashboardState extends State<Dashboard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // --- Header Section ---
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -216,7 +179,6 @@ class _DashboardState extends State<Dashboard> {
 
                     const SizedBox(height: 25),
 
-                    // --- Search Bar ---
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -245,12 +207,10 @@ class _DashboardState extends State<Dashboard> {
 
                     const SizedBox(height: 25),
 
-                    // --- Progress Card ---
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(
-                              0.95), // Solid feel but slightly soft
+                          color: Colors.white.withOpacity(0.95),
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
@@ -285,8 +245,9 @@ class _DashboardState extends State<Dashboard> {
                                 LinearProgressIndicator(
                                   value: 0.60,
                                   backgroundColor: Colors.blue[50],
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                      Color(0xFF4695F1)),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                          Color(0xFF4695F1)),
                                   minHeight: 8,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -304,8 +265,9 @@ class _DashboardState extends State<Dashboard> {
                                   value: 0.60,
                                   strokeWidth: 6,
                                   backgroundColor: Colors.blue[50],
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                      Color(0xFF4695F1)),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                          Color(0xFF4695F1)),
                                 ),
                               ),
                               Text(
@@ -324,7 +286,6 @@ class _DashboardState extends State<Dashboard> {
 
                     const SizedBox(height: 30),
 
-                    // --- Popular Lessons Header ---
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -338,9 +299,8 @@ class _DashboardState extends State<Dashboard> {
                           ),
                         ),
                         GestureDetector(
-                          onTap: () {
-                            Navigator.pushNamed(context, '/videolist');
-                          },
+                          onTap: () =>
+                              Navigator.pushNamed(context, '/videolist'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 6),
@@ -350,10 +310,9 @@ class _DashboardState extends State<Dashboard> {
                             child: const Text(
                               "View All",
                               style: TextStyle(
-                                fontSize: 12,
-                                fontFamily: 'Poppins',
-                                color: Colors.white,
-                              ),
+                                  fontSize: 12,
+                                  fontFamily: 'Poppins',
+                                  color: Colors.white),
                             ),
                           ),
                         ),
@@ -362,45 +321,50 @@ class _DashboardState extends State<Dashboard> {
 
                     const SizedBox(height: 15),
 
-                    // --- Horizontal List ---
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => _showPreviewBox(
-                                context,
-                                "Sign Alphabets",
-                                "28 lessons",
-                                "2h 30min",
-                                4.9,
-                                "Learn the basics of sign language alphabets.",
-                                '/talkBack'),
-                            child: const LessonCard(
-                              title: "Sign Alphabets",
-                              imageUrl: "assets/images/apple.png",
-                              lessonCount: "28 Lessons",
-                              duration: "2h 30m",
-                              rating: 4.9,
+                    // --- Real-time Popular Lessons from Firestore ---
+                    StreamBuilder<List<Map<String, dynamic>>>(
+                        stream: DatabaseService().getLessons(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                                child: CircularProgressIndicator(
+                                    color: Colors.white));
+                          }
+                          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            return const Text("No lessons yet.",
+                                style: TextStyle(color: Colors.white70));
+                          }
+
+                          var lessons = snapshot.data!;
+                          return SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
+                            child: Row(
+                              children: lessons.map((lesson) {
+                                return GestureDetector(
+                                  onTap: () => _showPreviewBox(
+                                      context,
+                                      lesson['title'] ?? '',
+                                      lesson['lessonCount'] ?? '',
+                                      lesson['duration'] ?? '',
+                                      (lesson['rating'] ?? 0.0).toDouble(),
+                                      "Learn ${lesson['title']} with step-by-step guidance.",
+                                      '/talkBack'),
+                                  child: LessonCard(
+                                    title: lesson['title'] ?? '',
+                                    imageUrl: lesson['imageUrl'] ??
+                                        'assets/images/apple.png',
+                                    lessonCount: lesson['lessonCount'] ?? '',
+                                    duration: lesson['duration'] ?? '',
+                                    rating:
+                                        (lesson['rating'] ?? 0.0).toDouble(),
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                          ),
-                          GestureDetector(
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/talkBack'),
-                            child: const LessonCard(
-                              title: "Communication",
-                              imageUrl: "assets/images/apple.png",
-                              lessonCount: "20 Lessons",
-                              duration: "8h 30m",
-                              rating: 4.8,
-                            ),
-                          ),
-                          // Extra spacer for scrolling
-                          const SizedBox(width: 20),
-                        ],
-                      ),
-                    ),
+                          );
+                        }),
                   ],
                 ),
               ),
