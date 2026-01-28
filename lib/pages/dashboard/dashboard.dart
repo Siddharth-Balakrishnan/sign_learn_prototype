@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
 import 'package:sign_learn_prototype/services/database.dart';
+import 'package:sign_learn_prototype/lesson_page.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -41,7 +42,7 @@ class _DashboardState extends State<Dashboard> {
   }
 
   void _showPreviewBox(BuildContext context, String title, String lessonCount,
-      String duration, double rating, String description, String lessonRoute) {
+      String duration, double rating, String description) {
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -98,7 +99,12 @@ class _DashboardState extends State<Dashboard> {
                       fontFamily: 'Poppins')),
               onPressed: () {
                 Navigator.pop(context);
-                Navigator.pushNamed(context, lessonRoute);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => LessonPage(lessonTitle: title),
+                  ),
+                );
               },
             ),
             TextButton(
@@ -363,8 +369,7 @@ class _DashboardState extends State<Dashboard> {
                                       lesson['lessonCount'] ?? '',
                                       lesson['duration'] ?? '',
                                       (lesson['rating'] ?? 0.0).toDouble(),
-                                      "Learn ${lesson['title']} with step-by-step guidance.",
-                                      '/talkBack'),
+                                      "Learn ${lesson['title']} with step-by-step guidance."),
                                   child: LessonCard(
                                     title: lesson['title'] ?? '',
                                     imageUrl: lesson['imageUrl'] ??

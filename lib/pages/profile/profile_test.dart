@@ -139,7 +139,8 @@ class _ProfileTestState extends State<ProfileTest> {
                           ),
                           const SizedBox(height: 15),
                           Text(
-                            user?.email?.split('@')[0].toUpperCase() ??
+                            userData['name']?.toString().toUpperCase() ??
+                                user?.email?.split('@')[0].toUpperCase() ??
                                 "GUEST USER",
                             style: const TextStyle(
                               fontSize: 24,
@@ -149,6 +150,19 @@ class _ProfileTestState extends State<ProfileTest> {
                             ),
                           ),
                           const SizedBox(height: 5),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "${userData['gender'] ?? 'N/A'} • ${userData['age'] ?? '??'} yrs",
+                                style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 14,
+                                    fontFamily: 'Poppins'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 6),

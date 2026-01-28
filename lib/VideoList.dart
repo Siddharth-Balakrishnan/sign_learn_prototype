@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:sign_learn_prototype/VideoDataModel.dart';
 import 'package:sign_learn_prototype/YTVideoPlayerPage.dart';
 import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
@@ -13,6 +15,7 @@ class VideoList extends StatefulWidget {
 
 class _VideoListState extends State<VideoList> {
   int _selectedIndex = 1;
+  final user = FirebaseAuth.instance.currentUser;
 
   void _onItemTapped(int index) {
     String routeName;
@@ -54,7 +57,6 @@ class _VideoListState extends State<VideoList> {
           ),
         ),
         child: SafeArea(
-          bottom: false,
           child: Column(
             children: [
               // Header
@@ -70,11 +72,10 @@ class _VideoListState extends State<VideoList> {
                         const Text(
                           "Video Lessons",
                           style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Poppins',
-                            color: Colors.white,
-                          ),
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Poppins',
+                              color: Colors.white),
                         ),
                         Text(
                           "Pick a lesson to start",
@@ -87,12 +88,10 @@ class _VideoListState extends State<VideoList> {
                     ),
                     IconButton(
                         onPressed: () async {
-                          // Simple sync trigger - usually done once
                           await DatabaseService().uploadInitialData();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Synced with Firestore!')),
-                          );
+                              const SnackBar(
+                                  content: Text('Synced with Firestore!')));
                         },
                         icon:
                             const Icon(Icons.sync_rounded, color: Colors.white))
@@ -100,114 +99,135 @@ class _VideoListState extends State<VideoList> {
                 ),
               ),
 
-              // Real-time List from Firestore
+              // Progress status + list
               Expanded(
-                child: StreamBuilder<List<VideoDataModel>>(
-                  stream: DatabaseService().getVideos(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                          child:
-                              CircularProgressIndicator(color: Colors.white));
-                    }
+                child: StreamBuilder<DocumentSnapshot>(
+                    stream: user != null
+                        ? DatabaseService().getUserData(user!.uid)
+                        : null,
+                    builder: (context, userSnapshot) {
+                      List watchedVideos = [];
+                      if (userSnapshot.hasData && userSnapshot.data!.exists) {
+                        watchedVideos = (userSnapshot.data!.data()
+                                as Map<String, dynamic>)['watchedVideos'] ??
+                            [];
+                      }
 
-                    if (snapshot.hasError) {
-                      return Center(
-                          child: Text("Error: ${snapshot.error}",
-                              style: const TextStyle(color: Colors.white)));
-                    }
-
-                    if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return const Center(
-                          child: Text("No videos found. Tap Sync to upload.",
-                              style: TextStyle(color: Colors.white)));
-                    }
-
-                    var items = snapshot.data!;
-                    return ListView.builder(
-                      padding: const EdgeInsets.only(
-                          top: 10, left: 20, right: 20, bottom: 120),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () {
-                            String videoUrl = items[index].videoUrl ?? '';
-                            if (videoUrl.isNotEmpty) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (builder) => YTVideoPlayerPage(
-                                          ytUrl: videoUrl,
-                                          title: items[index].title ??
-                                              "Video Lesson ${index + 1}",
-                                        )),
-                              );
+                      return StreamBuilder<List<VideoDataModel>>(
+                          stream: DatabaseService().getVideos(),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Center(
+                                  child: CircularProgressIndicator(
+                                      color: Colors.white));
                             }
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 15),
-                            padding: const EdgeInsets.all(15),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  )
-                                ]),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE3F2FD),
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  child: const Icon(
-                                      Icons.play_circle_fill_rounded,
-                                      color: Color(0xFF4695F1),
-                                      size: 28),
-                                ),
-                                const SizedBox(width: 15),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        items[index].title ?? 'No Title',
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.black87,
-                                          fontFamily: 'Poppins',
+                            if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                              return const Center(
+                                  child: Text(
+                                      "No videos found. Tap Sync to upload.",
+                                      style: TextStyle(color: Colors.white)));
+                            }
+
+                            var items = snapshot.data!;
+                            return ListView.builder(
+                              padding: const EdgeInsets.only(
+                                  top: 10, left: 20, right: 20, bottom: 120),
+                              itemCount: items.length,
+                              itemBuilder: (context, index) {
+                                bool isWatched =
+                                    watchedVideos.contains(items[index].id);
+                                return GestureDetector(
+                                  onTap: () {
+                                    if (items[index].videoUrl != null) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (builder) =>
+                                                YTVideoPlayerPage(
+                                                  ytUrl: items[index].videoUrl!,
+                                                  title: items[index].title ??
+                                                      "Video Lesson ${index + 1}",
+                                                  videoId: items[index].id,
+                                                )),
+                                      );
+                                    }
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.only(bottom: 15),
+                                    padding: const EdgeInsets.all(15),
+                                    decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        boxShadow: [
+                                          BoxShadow(
+                                              color: Colors.black
+                                                  .withOpacity(0.05),
+                                              blurRadius: 10,
+                                              offset: const Offset(0, 4))
+                                        ]),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 50,
+                                          height: 50,
+                                          decoration: BoxDecoration(
+                                            color: isWatched
+                                                ? Colors.green[50]
+                                                : const Color(0xFFE3F2FD),
+                                            borderRadius:
+                                                BorderRadius.circular(15),
+                                          ),
+                                          child: Icon(
+                                              isWatched
+                                                  ? Icons.check_circle_rounded
+                                                  : Icons
+                                                      .play_circle_fill_rounded,
+                                              color: isWatched
+                                                  ? Colors.green
+                                                  : const Color(0xFF4695F1),
+                                              size: 28),
                                         ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        "Lesson ${index + 1}",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey[500],
-                                          fontFamily: 'Poppins',
+                                        const SizedBox(width: 15),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                items[index].title ??
+                                                    'No Title',
+                                                style: const TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.black87,
+                                                    fontFamily: 'Poppins'),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                isWatched
+                                                    ? "Completed"
+                                                    : "Lesson ${index + 1}",
+                                                style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: isWatched
+                                                        ? Colors.green
+                                                        : Colors.grey[500],
+                                                    fontFamily: 'Poppins'),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        Icon(Icons.arrow_forward_ios_rounded,
+                                            color: Colors.grey[300], size: 16),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Icon(Icons.arrow_forward_ios_rounded,
-                                    color: Colors.grey[300], size: 16),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                                );
+                              },
+                            );
+                          });
+                    }),
               )
             ],
           ),

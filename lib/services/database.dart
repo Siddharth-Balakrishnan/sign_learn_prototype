@@ -19,13 +19,20 @@ class DatabaseService {
 
   // --- User Profile & Progress ---
 
-  // Create or update user profile
-  Future<void> syncUserProfile(User user) async {
-    await _userCollection.doc(user.uid).set({
+  // Create or update user profile with extra stats (name, age, gender)
+  Future<void> syncUserProfile(User user,
+      {Map<String, dynamic>? extraData}) async {
+    Map<String, dynamic> data = {
       'uid': user.uid,
       'email': user.email,
       'lastLogin': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    };
+
+    if (extraData != null) {
+      data.addAll(extraData);
+    }
+
+    await _userCollection.doc(user.uid).set(data, SetOptions(merge: true));
   }
 
   // Get user data
@@ -37,8 +44,17 @@ class DatabaseService {
   Future<void> completeLesson(String uid, String lessonId) async {
     await _userCollection.doc(uid).set({
       'completedLessons': FieldValue.arrayUnion([lessonId]),
-      'totalPoints': FieldValue.increment(100), // Award 100 points
+      'totalPoints': FieldValue.increment(100),
       'lessonsCompleted': FieldValue.increment(1),
+    }, SetOptions(merge: true));
+  }
+
+  // Mark video as watched
+  Future<void> completeVideo(String uid, int videoId) async {
+    await _userCollection.doc(uid).set({
+      'watchedVideos': FieldValue.arrayUnion([videoId]),
+      'totalPoints':
+          FieldValue.increment(20), // Award 20 points for watching a video
     }, SetOptions(merge: true));
   }
 
@@ -49,6 +65,15 @@ class DatabaseService {
     var data = doc.data() as Map<String, dynamic>;
     List completed = data['completedLessons'] ?? [];
     return completed.contains(lessonId);
+  }
+
+  // Check if video is watched
+  Future<bool> isVideoWatched(String uid, int videoId) async {
+    var doc = await _userCollection.doc(uid).get();
+    if (!doc.exists) return false;
+    var data = doc.data() as Map<String, dynamic>;
+    List watched = data['watchedVideos'] ?? [];
+    return watched.contains(videoId);
   }
 
   // --- Lesson Content ---
@@ -111,6 +136,10 @@ class DatabaseService {
           {
             'title': 'Common Consonants',
             'content': 'Learn B, C, and D positions next.'
+          },
+          {
+            'title': 'Practice Session',
+            'content': 'Try signing your own name letter by letter.'
           }
         ],
         'id': 'alphabets_101'
@@ -128,18 +157,41 @@ class DatabaseService {
             'title': 'Questions',
             'content': 'How are you? and What is your name?'
           },
-          {'title': 'Gratitude', 'content': 'Thank you and You are welcome.'}
+          {'title': 'Gratitude', 'content': 'Thank you and You are welcome.'},
+          {'title': 'Feelings', 'content': 'Happy, Sad, Angry, and Excited.'}
         ],
         'id': 'communication_201'
       },
       {
         'title': 'Talk-back',
-        'description': 'Communication exercises for real-world scenarios.',
+        'description':
+            'Communication exercises for real-world scenarios including emergencies.',
         'steps': [
           {'title': 'Emergency', 'content': 'Help, Doctor, and Call 911.'},
-          {'title': 'Direction', 'content': 'Left, Right, and Straight.'}
+          {'title': 'Direction', 'content': 'Left, Right, and Straight.'},
+          {'title': 'Shopping', 'content': 'Price, Buy, and Cheap/Expensive.'}
         ],
         'id': 'talkback_301'
+      },
+      {
+        'title': 'Sign Language Practices',
+        'description':
+            'Deep dive into everyday sign language etiquette and cultural practices.',
+        'steps': [
+          {
+            'title': 'Eye Contact',
+            'content': 'In D/deaf culture, eye contact is essential.'
+          },
+          {
+            'title': 'Attention Getting',
+            'content': 'Waving or light tapping is appropriate.'
+          },
+          {
+            'title': 'Spatial Awareness',
+            'content': 'Using the space around you to describe locations.'
+          }
+        ],
+        'id': 'practices_401'
       }
     ];
 
