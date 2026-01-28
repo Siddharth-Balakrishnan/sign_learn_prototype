@@ -100,11 +100,9 @@ class _DashboardState extends State<Dashboard> {
               onPressed: () {
                 Navigator.pop(context);
                 Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => LessonPage(lessonTitle: title),
-                  ),
-                );
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => LessonPage(lessonTitle: title)));
               },
             ),
             TextButton(
@@ -138,255 +136,250 @@ class _DashboardState extends State<Dashboard> {
             ),
           ),
           if (user != null)
-            SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            StreamBuilder<DocumentSnapshot>(
+              stream: DatabaseService().getUserData(user!.uid),
+              builder: (context, snapshot) {
+                Map<String, dynamic> userData = {};
+                if (snapshot.hasData && snapshot.data!.exists) {
+                  userData = snapshot.data!.data() as Map<String, dynamic>;
+                }
+
+                int points = userData['totalPoints'] ?? 0;
+                double progressCount = (points % 500) / 500;
+                int percent = (progressCount * 100).toInt();
+                String displayName =
+                    userData['name'] ?? user?.email?.split('@')[0] ?? 'Guest';
+
+                return SafeArea(
+                  bottom: false,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              "Hi, ${user?.email?.split('@')[0] ?? 'Guest'}",
-                              style: const TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Poppins',
-                                color: Colors.white,
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Hi, $displayName",
+                                  style: const TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'Poppins',
+                                      color: Colors.white),
+                                ),
+                                const Text(
+                                  "Let's learn something new today!",
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                      color: Colors.white70),
+                                ),
+                              ],
                             ),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  shape: BoxShape.circle),
+                              child: const Icon(
+                                  Icons.notifications_none_rounded,
+                                  color: Colors.white),
+                            )
+                          ],
+                        ),
+
+                        const SizedBox(height: 25),
+
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4))
+                            ],
+                          ),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 15),
+                              border: InputBorder.none,
+                              hintText: 'Search for lessons...',
+                              hintStyle: TextStyle(
+                                  color: Colors.grey[400],
+                                  fontFamily: 'Poppins'),
+                              suffixIcon:
+                                  Icon(Icons.search, color: Colors.blue[400]),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 25),
+
+                        // --- Real-time Progress Card ---
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.95),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 15,
+                                    offset: const Offset(0, 5))
+                              ]),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Daily Progress",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          fontFamily: 'Poppins',
+                                          color: Colors.grey[800]),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      points < 500
+                                          ? "Level 1 Explorer"
+                                          : "Advancing to next level!",
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          fontFamily: 'Poppins',
+                                          color: Colors.grey[500]),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    LinearProgressIndicator(
+                                      value: progressCount,
+                                      backgroundColor: Colors.blue[50],
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                              Color(0xFF4695F1)),
+                                      minHeight: 8,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 20),
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 60,
+                                    height: 60,
+                                    child: CircularProgressIndicator(
+                                      value: progressCount,
+                                      strokeWidth: 6,
+                                      backgroundColor: Colors.blue[50],
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                              Color(0xFF4695F1)),
+                                    ),
+                                  ),
+                                  Text("$percent%",
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.grey[800],
+                                          fontSize: 14))
+                                ],
+                              )
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 30),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
                             const Text(
-                              "Let's learn something new today!",
+                              "Popular Lessons",
                               style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                                color: Colors.white70,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Poppins',
+                                  color: Colors.white),
+                            ),
+                            GestureDetector(
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/videolist'),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(20)),
+                                child: const Text("View All",
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontFamily: 'Poppins',
+                                        color: Colors.white)),
                               ),
                             ),
                           ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.notifications_none_rounded,
-                              color: Colors.white),
-                        )
-                      ],
-                    ),
 
-                    const SizedBox(height: 25),
+                        const SizedBox(height: 15),
 
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: TextField(
-                        decoration: InputDecoration(
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 15),
-                          border: InputBorder.none,
-                          hintText: 'Search for lessons...',
-                          hintStyle: TextStyle(
-                              color: Colors.grey[400], fontFamily: 'Poppins'),
-                          suffixIcon:
-                              Icon(Icons.search, color: Colors.blue[400]),
-                        ),
-                      ),
-                    ),
+                        StreamBuilder<List<Map<String, dynamic>>>(
+                            stream: DatabaseService().getLessons(),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const Center(
+                                    child: CircularProgressIndicator(
+                                        color: Colors.white));
+                              }
+                              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                                return const Text("No lessons yet.",
+                                    style: TextStyle(color: Colors.white70));
+                              }
 
-                    const SizedBox(height: 25),
-
-                    // --- Real-time Progress Card ---
-                    StreamBuilder<DocumentSnapshot>(
-                        stream: DatabaseService().getUserData(user!.uid),
-                        builder: (context, snapshot) {
-                          int points = 0;
-                          if (snapshot.hasData && snapshot.data!.exists) {
-                            points = (snapshot.data!.data()
-                                    as Map<String, dynamic>)['totalPoints'] ??
-                                0;
-                          }
-                          double progressCount = (points % 500) / 500;
-                          int percent = (progressCount * 100).toInt();
-
-                          return Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.95),
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 15,
-                                    offset: const Offset(0, 5),
-                                  )
-                                ]),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "Daily Progress",
-                                        style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                            fontFamily: 'Poppins',
-                                            color: Colors.grey[800]),
+                              var lessons = snapshot.data!;
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                clipBehavior: Clip.none,
+                                child: Row(
+                                  children: lessons.map((lesson) {
+                                    return GestureDetector(
+                                      onTap: () => _showPreviewBox(
+                                          context,
+                                          lesson['title'] ?? '',
+                                          lesson['lessonCount'] ?? '',
+                                          lesson['duration'] ?? '',
+                                          (lesson['rating'] ?? 0.0).toDouble(),
+                                          "Learn ${lesson['title']} with step-by-step guidance."),
+                                      child: LessonCard(
+                                        title: lesson['title'] ?? '',
+                                        imageUrl: lesson['imageUrl'] ??
+                                            'assets/images/apple.png',
+                                        lessonCount:
+                                            lesson['lessonCount'] ?? '',
+                                        duration: lesson['duration'] ?? '',
+                                        rating: (lesson['rating'] ?? 0.0)
+                                            .toDouble(),
                                       ),
-                                      const SizedBox(height: 5),
-                                      Text(
-                                        points < 500
-                                            ? "Level 1 Explorer"
-                                            : "Advancing to next level!",
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            fontFamily: 'Poppins',
-                                            color: Colors.grey[500]),
-                                      ),
-                                      const SizedBox(height: 15),
-                                      LinearProgressIndicator(
-                                        value: progressCount,
-                                        backgroundColor: Colors.blue[50],
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                Color(0xFF4695F1)),
-                                        minHeight: 8,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ],
-                                  ),
+                                    );
+                                  }).toList(),
                                 ),
-                                const SizedBox(width: 20),
-                                Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    SizedBox(
-                                      width: 60,
-                                      height: 60,
-                                      child: CircularProgressIndicator(
-                                        value: progressCount,
-                                        strokeWidth: 6,
-                                        backgroundColor: Colors.blue[50],
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                Color(0xFF4695F1)),
-                                      ),
-                                    ),
-                                    Text(
-                                      "$percent%",
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.grey[800],
-                                          fontSize: 14),
-                                    )
-                                  ],
-                                )
-                              ],
-                            ),
-                          );
-                        }),
-
-                    const SizedBox(height: 30),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          "Popular Lessons",
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Poppins',
-                            color: Colors.white,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () =>
-                              Navigator.pushNamed(context, '/videolist'),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(20)),
-                            child: const Text(
-                              "View All",
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontFamily: 'Poppins',
-                                  color: Colors.white),
-                            ),
-                          ),
-                        ),
+                              );
+                            }),
                       ],
                     ),
-
-                    const SizedBox(height: 15),
-
-                    StreamBuilder<List<Map<String, dynamic>>>(
-                        stream: DatabaseService().getLessons(),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                                child: CircularProgressIndicator(
-                                    color: Colors.white));
-                          }
-                          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            return const Text("No lessons yet.",
-                                style: TextStyle(color: Colors.white70));
-                          }
-
-                          var lessons = snapshot.data!;
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            clipBehavior: Clip.none,
-                            child: Row(
-                              children: lessons.map((lesson) {
-                                return GestureDetector(
-                                  onTap: () => _showPreviewBox(
-                                      context,
-                                      lesson['title'] ?? '',
-                                      lesson['lessonCount'] ?? '',
-                                      lesson['duration'] ?? '',
-                                      (lesson['rating'] ?? 0.0).toDouble(),
-                                      "Learn ${lesson['title']} with step-by-step guidance."),
-                                  child: LessonCard(
-                                    title: lesson['title'] ?? '',
-                                    imageUrl: lesson['imageUrl'] ??
-                                        'assets/images/apple.png',
-                                    lessonCount: lesson['lessonCount'] ?? '',
-                                    duration: lesson['duration'] ?? '',
-                                    rating:
-                                        (lesson['rating'] ?? 0.0).toDouble(),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          );
-                        }),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             )
           else
             const Center(child: CircularProgressIndicator(color: Colors.white)),
@@ -426,10 +419,9 @@ class LessonCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 15,
+              offset: const Offset(0, 8))
         ],
       ),
       child: Column(
@@ -442,17 +434,14 @@ class LessonCard extends StatelessWidget {
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(25)),
               image: DecorationImage(
-                image: AssetImage(imageUrl),
-                fit: BoxFit.cover,
-              ),
+                  image: AssetImage(imageUrl), fit: BoxFit.cover),
             ),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.3),
-                  shape: BoxShape.circle,
-                ),
+                    color: Colors.white.withOpacity(0.3),
+                    shape: BoxShape.circle),
                 child: const Icon(Icons.play_arrow_rounded,
                     color: Colors.white, size: 30),
               ),
@@ -468,32 +457,27 @@ class LessonCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins',
-                    color: Color(0xFF2D3142),
-                  ),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Poppins',
+                      color: Color(0xFF2D3142)),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Text(
-                      lessonCount,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[500],
-                          fontFamily: 'Poppins'),
-                    ),
+                    Text(lessonCount,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[500],
+                            fontFamily: 'Poppins')),
                     const SizedBox(width: 8),
                     Icon(Icons.circle, size: 4, color: Colors.grey[300]),
                     const SizedBox(width: 8),
-                    Text(
-                      duration,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[500],
-                          fontFamily: 'Poppins'),
-                    ),
+                    Text(duration,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[500],
+                            fontFamily: 'Poppins')),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -502,13 +486,11 @@ class LessonCard extends StatelessWidget {
                     const Icon(Icons.star_rounded,
                         color: Colors.amber, size: 18),
                     const SizedBox(width: 4),
-                    Text(
-                      rating.toString(),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
-                          fontSize: 13),
-                    ),
+                    Text(rating.toString(),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Poppins',
+                            fontSize: 13)),
                   ],
                 ),
               ],

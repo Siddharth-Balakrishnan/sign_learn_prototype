@@ -89,6 +89,7 @@ class _VideoListState extends State<VideoList> {
                     IconButton(
                         onPressed: () async {
                           await DatabaseService().uploadInitialData();
+                          if (!mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                   content: Text('Synced with Firestore!')));

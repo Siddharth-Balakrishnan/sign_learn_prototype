@@ -5,8 +5,6 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 class DatabaseService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-
   // Collection References
   final CollectionReference _videoCollection =
       FirebaseFirestore.instance.collection('videos');

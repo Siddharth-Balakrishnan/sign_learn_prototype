@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:sign_learn_prototype/authentication/auth_services.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -222,27 +221,6 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                         const SizedBox(height: 40),
-                        // Social Login
-                        const Center(
-                          child: Text(
-                            "Or continue with",
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontFamily: 'Poppins',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _socialButton("images/google.png",
-                                () => AuthServices().signInWithGoogle()),
-                            const SizedBox(width: 25),
-                            _socialButton("images/apple.png",
-                                () => AuthServices().signInWithGoogle()),
-                          ],
-                        ),
                         const SizedBox(height: 40),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -330,22 +308,6 @@ class _LoginPageState extends State<LoginPage> {
                 )
               : null,
         ),
-      ),
-    );
-  }
-
-  Widget _socialButton(String asset, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(15),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.grey[200]!),
-        ),
-        child: Image.asset(asset, height: 26, width: 26),
       ),
     );
   }
