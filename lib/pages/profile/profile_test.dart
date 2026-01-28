@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
 
 class ProfileTest extends StatefulWidget {
   const ProfileTest({super.key});
@@ -62,40 +63,9 @@ class _ProfileTestState extends State<ProfileTest> {
           ),
         ),
       ),
-      bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(30),  // Rounded top-left corner
-          topRight: Radius.circular(30), // Rounded top-right corner
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white.withOpacity(0.8), // Semi-transparent to blend with the background gradient
-          elevation: 50, // Elevation for the bottom bar
-          showSelectedLabels: false, // Hide selected labels
-          showUnselectedLabels: false, // Hide unselected labels
-          selectedItemColor: Colors.black, // Color of selected icon
-          unselectedItemColor: Colors.grey[700], // Color of unselected icons
-          type: BottomNavigationBarType.fixed, // Prevent shifting animation for four icons
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: '', // No label
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.school),
-              label: '', // No label
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.file_copy),
-              label: '', // No label
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person),
-              label: '', // No label
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }

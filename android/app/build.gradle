@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId "com.example.sign_learn_prototype"
-        minSdkVersion 23 // Update this to 23
+        minSdkVersion flutter.minSdkVersion // Update this to 23
         //noinspection OldTargetApi
         targetSdkVersion 33
         versionCode 1

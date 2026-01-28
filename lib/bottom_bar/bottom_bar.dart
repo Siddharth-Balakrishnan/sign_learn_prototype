@@ -1,67 +1,63 @@
 import 'package:flutter/material.dart';
-import 'package:sign_learn_prototype/pages/dashboard/dashboard.dart';
-import 'package:sign_learn_prototype/pages/education/quick_translate_test.dart';
-import 'package:sign_learn_prototype/pages/profile/profile_test.dart';
-import 'package:sign_learn_prototype/pages/videoPages/video_section.dart';
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 
-class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+class BottomNavBar extends StatelessWidget {
+  final int selectedIndex;
+  final Function(int) onItemTapped;
 
-  @override
-  _MainScreenState createState() => _MainScreenState();
-}
-
-class _MainScreenState extends State<MainScreen> {
-  int _selectedIndex = 0;
-
-  final List<Widget> _pages = [
-    Dashboard(),            // Dashboard for index 0
-    VideoPlaylistScreen(),   // Video section for index 1
-    QuickTranslateTest(),        // Quick Translate for index 2
-    ProfileTest(),           // Profile for index 3
-  ];
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
+  const BottomNavBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onItemTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _pages[_selectedIndex],
-      bottomNavigationBar: ClipRRect(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
-        ),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      decoration: BoxDecoration(
+         color: Colors.white,
+         borderRadius: BorderRadius.circular(30),
+         boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.15),
+              blurRadius: 30,
+              offset: const Offset(0, 10),
+            )
+         ]
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white.withOpacity(0.8),
-          elevation: 50,
+          currentIndex: selectedIndex,
+          onTap: onItemTapped,
+          backgroundColor: Colors.white,
+          elevation: 0, 
           showSelectedLabels: false,
           showUnselectedLabels: false,
-          selectedItemColor: Colors.black,
-          unselectedItemColor: Colors.grey[700],
+          selectedItemColor: Colors.black, // Dark color for selected
+          unselectedItemColor: Colors.grey.shade400, // Light grey for unselected
           type: BottomNavigationBarType.fixed,
           items: const [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: '',
+              icon: Icon(FluentIcons.home_24_regular),
+              activeIcon: Icon(FluentIcons.home_24_filled),
+              label: 'Home',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.video_collection),
-              label: '',
+              icon: Icon(FluentIcons.play_circle_24_regular),
+              activeIcon: Icon(FluentIcons.play_circle_24_filled),
+              label: 'Learn',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.translate),
-              label: '',
+              icon: Icon(FluentIcons.camera_24_regular),
+              activeIcon: Icon(FluentIcons.camera_24_filled),
+              label: 'Translate',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person),
-              label: '',
+              icon: Icon(FluentIcons.person_24_regular),
+              activeIcon: Icon(FluentIcons.person_24_filled),
+              label: 'Profile',
             ),
           ],
         ),

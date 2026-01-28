@@ -44,6 +44,7 @@ dependencies:
   the_apple_sign_in: ^1.1.1
   onnxruntime: ^1.4.1
   camera: ^0.11.0+2
+  fluentui_system_icons: ^1.1.273
 
 
 dev_dependencies:

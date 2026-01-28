@@ -17,7 +17,16 @@ class _YTVideoPlayerPageState extends State<YTVideoPlayerPage> {
   @override
   void initState() {
     super.initState();
-    videoID = YoutubePlayer.convertUrlToId(widget.ytUrl)!; // Safely convert URL to ID
+    String? id = YoutubePlayer.convertUrlToId(widget.ytUrl);
+    if (id == null) {
+      // Handle invalid URL - maybe just use empty safety or pop. 
+      // Since we can't pop in initState easily without scheduler binding, we'll set a flag or dummy.
+      videoID = ""; 
+      // In production, you'd show an error.
+    } else {
+        videoID = id;
+    }
+    
     _ytController = YoutubePlayerController(
       initialVideoId: videoID,
       flags: const YoutubePlayerFlags(
@@ -30,6 +39,12 @@ class _YTVideoPlayerPageState extends State<YTVideoPlayerPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (videoID.isEmpty) {
+        return Scaffold(
+            appBar: AppBar(title: const Text("Error")),
+            body: const Center(child: Text("Invalid Video URL")),
+        );
+    }
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(

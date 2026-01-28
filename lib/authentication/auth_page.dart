@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sign_learn_prototype/pages/start_up/start_up_page.dart';
-import 'package:sign_learn_prototype/testing/test_home_page.dart';
+import 'package:sign_learn_prototype/pages/dashboard/dashboard.dart';
 
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key});
@@ -13,12 +13,12 @@ class AuthPage extends StatelessWidget {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator()); // Show loading indicator while waiting for data
+            return const Center(child: CircularProgressIndicator()); // Show loading indicator while waiting for data
           }
           if (snapshot.hasData) {
-            return TempHomePage();
+            return const Dashboard();
           } else {
-            return StartUpPage();
+            return const StartUpPage();
           }
         },
       ),
