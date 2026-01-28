@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:sign_learn_prototype/bottom_bar/bottom_bar.dart';
 import 'package:sign_learn_prototype/services/database.dart';
 
@@ -16,7 +17,6 @@ class _DashboardState extends State<Dashboard> {
 
   void _onItemTapped(int index) {
     String routeName;
-
     switch (index) {
       case 0:
         routeName = '/dashboard';
@@ -34,7 +34,6 @@ class _DashboardState extends State<Dashboard> {
         routeName = '/dashboard';
         break;
     }
-
     setState(() {
       _selectedIndex = index;
     });
@@ -207,82 +206,98 @@ class _DashboardState extends State<Dashboard> {
 
                     const SizedBox(height: 25),
 
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.95),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 15,
-                              offset: const Offset(0, 5),
-                            )
-                          ]),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    // --- Real-time Progress Card ---
+                    StreamBuilder<DocumentSnapshot>(
+                        stream: DatabaseService().getUserData(user!.uid),
+                        builder: (context, snapshot) {
+                          int points = 0;
+                          if (snapshot.hasData && snapshot.data!.exists) {
+                            points = (snapshot.data!.data()
+                                    as Map<String, dynamic>)['totalPoints'] ??
+                                0;
+                          }
+                          double progressCount = (points % 500) / 500;
+                          int percent = (progressCount * 100).toInt();
+
+                          return Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.95),
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 15,
+                                    offset: const Offset(0, 5),
+                                  )
+                                ]),
+                            child: Row(
                               children: [
-                                Text(
-                                  "Daily Progress",
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Poppins',
-                                      color: Colors.grey[800]),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Daily Progress",
+                                        style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            fontFamily: 'Poppins',
+                                            color: Colors.grey[800]),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        points < 500
+                                            ? "Level 1 Explorer"
+                                            : "Advancing to next level!",
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            fontFamily: 'Poppins',
+                                            color: Colors.grey[500]),
+                                      ),
+                                      const SizedBox(height: 15),
+                                      LinearProgressIndicator(
+                                        value: progressCount,
+                                        backgroundColor: Colors.blue[50],
+                                        valueColor:
+                                            const AlwaysStoppedAnimation<Color>(
+                                                Color(0xFF4695F1)),
+                                        minHeight: 8,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "You're doing great!",
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontFamily: 'Poppins',
-                                      color: Colors.grey[500]),
-                                ),
-                                const SizedBox(height: 15),
-                                LinearProgressIndicator(
-                                  value: 0.60,
-                                  backgroundColor: Colors.blue[50],
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFF4695F1)),
-                                  minHeight: 8,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
+                                const SizedBox(width: 20),
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 60,
+                                      height: 60,
+                                      child: CircularProgressIndicator(
+                                        value: progressCount,
+                                        strokeWidth: 6,
+                                        backgroundColor: Colors.blue[50],
+                                        valueColor:
+                                            const AlwaysStoppedAnimation<Color>(
+                                                Color(0xFF4695F1)),
+                                      ),
+                                    ),
+                                    Text(
+                                      "$percent%",
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.grey[800],
+                                          fontSize: 14),
+                                    )
+                                  ],
+                                )
                               ],
                             ),
-                          ),
-                          const SizedBox(width: 20),
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              SizedBox(
-                                width: 60,
-                                height: 60,
-                                child: CircularProgressIndicator(
-                                  value: 0.60,
-                                  strokeWidth: 6,
-                                  backgroundColor: Colors.blue[50],
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFF4695F1)),
-                                ),
-                              ),
-                              Text(
-                                "60%",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.grey[800],
-                                  fontSize: 14,
-                                ),
-                              )
-                            ],
-                          )
-                        ],
-                      ),
-                    ),
+                          );
+                        }),
 
                     const SizedBox(height: 30),
 
@@ -321,7 +336,6 @@ class _DashboardState extends State<Dashboard> {
 
                     const SizedBox(height: 15),
 
-                    // --- Real-time Popular Lessons from Firestore ---
                     StreamBuilder<List<Map<String, dynamic>>>(
                         stream: DatabaseService().getLessons(),
                         builder: (context, snapshot) {
@@ -401,8 +415,7 @@ class LessonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 200,
-      margin: const EdgeInsets.only(
-          right: 20, bottom: 10), // Add bottom margin for shadow
+      margin: const EdgeInsets.only(right: 20, bottom: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(25),
@@ -417,7 +430,6 @@ class LessonCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image Section
           Container(
             height: 110,
             decoration: BoxDecoration(
@@ -426,10 +438,9 @@ class LessonCard extends StatelessWidget {
                   const BorderRadius.vertical(top: Radius.circular(25)),
               image: DecorationImage(
                 image: AssetImage(imageUrl),
-                fit: BoxFit.cover, // Or contain based on your asset
+                fit: BoxFit.cover,
               ),
             ),
-            // Optional: Add a play icon overlay
             child: Center(
               child: Container(
                 padding: const EdgeInsets.all(8),
@@ -442,8 +453,6 @@ class LessonCard extends StatelessWidget {
               ),
             ),
           ),
-
-          // Content Section
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -466,10 +475,9 @@ class LessonCard extends StatelessWidget {
                     Text(
                       lessonCount,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[500],
-                        fontFamily: 'Poppins',
-                      ),
+                          fontSize: 12,
+                          color: Colors.grey[500],
+                          fontFamily: 'Poppins'),
                     ),
                     const SizedBox(width: 8),
                     Icon(Icons.circle, size: 4, color: Colors.grey[300]),
@@ -477,10 +485,9 @@ class LessonCard extends StatelessWidget {
                     Text(
                       duration,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[500],
-                        fontFamily: 'Poppins',
-                      ),
+                          fontSize: 12,
+                          color: Colors.grey[500],
+                          fontFamily: 'Poppins'),
                     ),
                   ],
                 ),
@@ -493,10 +500,9 @@ class LessonCard extends StatelessWidget {
                     Text(
                       rating.toString(),
                       style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                        fontSize: 13,
-                      ),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins',
+                          fontSize: 13),
                     ),
                   ],
                 ),
