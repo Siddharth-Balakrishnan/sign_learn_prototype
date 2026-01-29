@@ -1,103 +1,126 @@
 import 'package:flutter/material.dart';
+import 'package:animate_do/animate_do.dart';
+import 'package:sign_learn_prototype/theme/app_theme.dart';
 
 class StartUpPage extends StatelessWidget {
   const StartUpPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 375,
-      height: 812,
-      clipBehavior: Clip.antiAlias,
-      decoration: ShapeDecoration(
-        gradient: LinearGradient(
-          begin: Alignment(0.20, -0.98),
-          end: Alignment(-0.2, 0.98),
-          colors: [Color(0xFFA8D5FF), Color(0xFF4695F1)],
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(0),
-        ),
-      ),
-      child: Stack(
-        children: [
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 150,
-                  height: 150,
+        child: Stack(
+          children: [
+            // Background Decorative Elements
+            Positioned(
+              top: -100,
+              right: -100,
+              child: FadeInDown(
+                duration: const Duration(seconds: 2),
+                child: Container(
+                  width: 300,
+                  height: 300,
                   decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage("assets/images/StartUp/sign_lang_logo.png"),
-                      // Local asset image
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 20), // Space between image and text
-                // Text with Poppins font
-                Text(
-                  'Sign Learn',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 36,
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.34,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Continue button at the bottom
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 50, // Adjust position to move the button upwards
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/startpage3');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10), // Less rounded corners for a boxy look
-                ),
-                padding: EdgeInsets.zero, // Removes default padding
-              ),
-              child: Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  color: Color(0xFFFF6905), // Updated color
-                  borderRadius: BorderRadius.circular(40), // Less rounded corners
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 10,
-                      offset: Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    'Continue',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 20,
-                      fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: 0.34,
-                    ),
+                    color: AppColors.primary.withOpacity(0.1),
+                    shape: BoxShape.circle,
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ZoomIn(
+                    duration: const Duration(seconds: 1),
+                    child: Container(
+                      width: 180,
+                      height: 180,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: AppColors.glowShadow(AppColors.primary),
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          "assets/images/StartUp/sign_lang_logo.png",
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 500),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'Sign Learn',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 48,
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Master the art of silence',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.5),
+                            fontSize: 18,
+                            fontFamily: 'Poppins',
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Positioned(
+              left: 40,
+              right: 40,
+              bottom: 80,
+              child: FadeInUp(
+                delay: const Duration(milliseconds: 1000),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamed(context, '/startpage3');
+                  },
+                  child: Container(
+                    height: 65,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: AppColors.glowShadow(AppColors.primary),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Get Started',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,116 +1,90 @@
 import 'package:flutter/material.dart';
+import 'package:sign_learn_prototype/theme/app_theme.dart';
 
 class SignUpSuccess extends StatelessWidget {
   const SignUpSuccess({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Get screen size
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return Scaffold(
-      // Background gradient
       body: Container(
-        width: screenWidth,
-        height: screenHeight,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.blue[200]!, Colors.blue[300]!, Colors.blue[400]!],
-          ),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
         child: Center(
           child: Container(
-            width: screenWidth * 0.9, // Responsive width
-            height: screenHeight * 0.6, // Responsive height
-            clipBehavior: Clip.antiAlias,
+            width: MediaQuery.of(context).size.width * 0.85,
+            padding: const EdgeInsets.all(30),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2), // Translucent glassmorphism effect
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.transparent, // Transparent border for glass effect
-              ),
+              color: AppColors.surface.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  spreadRadius: 3,
-                  blurRadius: 10,
-                  offset: Offset(0, 4), // Shadow position
+                  color: Colors.black.withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Column(
-                    children: [
-                      // Container for tick icon without border
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          // No border here
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.check_circle, // Use a check icon
-                            color: Colors.blueAccent, // Blue outer color
-                            size: 64,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 16),
-                      Text(
-                        'Success',
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.secondary,
+                  size: 80,
+                ),
+                const SizedBox(height: 25),
+                const Text(
+                  'Success!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Congratulations!\nYour account has been created successfully.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 16,
+                    fontFamily: 'Poppins',
+                  ),
+                ),
+                const SizedBox(height: 40),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacementNamed(context, '/dashboard');
+                  },
+                  child: Container(
+                    height: 60,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withOpacity(0.3),
+                          blurRadius: 15,
+                          offset: const Offset(0, 8),
+                        )
+                      ],
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Get Started',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 24,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                           fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Congratulations, you have \ncompleted your registration!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      SizedBox(height: 20),
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/testhomepage');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blueAccent, // Darker blue for the button
-                          foregroundColor: Colors.white, // Button text color
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 40, vertical: 16),
-                        ),
-                        child: Text(
-                          'Done',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
