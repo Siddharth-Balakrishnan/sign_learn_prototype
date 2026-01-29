@@ -56,6 +56,52 @@ class DatabaseService {
     }, SetOptions(merge: true));
   }
 
+  // Update learning path progress
+  Future<void> updateLearningPath(
+      String uid, String nodeId, String status) async {
+    await _userCollection.doc(uid).set({
+      'learningPath': {
+        nodeId: status,
+      }
+    }, SetOptions(merge: true));
+  }
+
+  // Add achievement
+  Future<void> addAchievement(String uid, String achievementId) async {
+    await _userCollection.doc(uid).set({
+      'achievements': FieldValue.arrayUnion([achievementId]),
+    }, SetOptions(merge: true));
+  }
+
+  // Update streak logic
+  Future<void> updateStreak(String uid) async {
+    var doc = await _userCollection.doc(uid).get();
+    if (!doc.exists) return;
+    var data = doc.data() as Map<String, dynamic>;
+
+    Timestamp? lastLogin = data['lastLogin'] as Timestamp?;
+    int currentStreak = data['streak'] ?? 0;
+
+    if (lastLogin != null) {
+      DateTime lastDate = lastLogin.toDate();
+      DateTime now = DateTime.now();
+      int diff = now.difference(lastDate).inDays;
+
+      if (diff == 1) {
+        currentStreak++;
+      } else if (diff > 1) {
+        currentStreak = 1;
+      }
+    } else {
+      currentStreak = 1;
+    }
+
+    await _userCollection.doc(uid).set({
+      'streak': currentStreak,
+      'lastLogin': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
   // Check if lesson is completed
   Future<bool> isLessonCompleted(String uid, String lessonId) async {
     var doc = await _userCollection.doc(uid).get();
