@@ -4,6 +4,7 @@ import 'package:sign_learn_prototype/services/database.dart';
 import 'package:sign_learn_prototype/theme/app_theme.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:sign_learn_prototype/lesson_page.dart';
 
 class AllLessonsPage extends StatefulWidget {
   final String? initialSearch;
@@ -304,7 +305,13 @@ class _AllLessonsPageState extends State<AllLessonsPage> {
                 child: const Text("Start Lesson"),
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pushNamed(context, '/languageEssentials');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          LessonPage(lessonTitle: lesson['title']),
+                    ),
+                  );
                 },
               ),
             ],

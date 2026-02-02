@@ -9,6 +9,7 @@ import 'package:sign_learn_prototype/services/database.dart';
 import 'package:sign_learn_prototype/theme/app_theme.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:sign_learn_prototype/lesson_page.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -778,7 +779,13 @@ class _DashboardState extends State<Dashboard> {
                 child: const Text("Start Lesson"),
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pushNamed(context, '/languageEssentials');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          LessonPage(lessonTitle: lesson['title']),
+                    ),
+                  );
                 },
               ),
             ],
@@ -1032,6 +1039,7 @@ class _AchievementStackState extends State<AchievementStack> {
 
   void _onSwipe() {
     setState(() {
+      // Remove the top card (index 0) and move it to the back
       final top = stackedAchievements.removeAt(0);
       stackedAchievements.add(top);
     });
@@ -1058,11 +1066,11 @@ class _AchievementStackState extends State<AchievementStack> {
                 bool isUnlocked =
                     widget.unlockedAchievements.contains(ach['id']);
 
-                // Calculate scale and position based on index in reverse
-                double revIndex =
-                    (stackedAchievements.length - 1 - index).toDouble();
-                double scale = 1.0 - (revIndex * 0.05);
-                double topOffset = revIndex * 8;
+                // index 0 is the top card
+                double revIndex = index.toDouble();
+                double scale = 1.0 - (revIndex * 0.08);
+                double topOffset = revIndex * 15;
+                double slideOffset = revIndex * 10;
 
                 // Only show top 3 for performance
                 if (revIndex > 2) return const SizedBox.shrink();
@@ -1070,67 +1078,71 @@ class _AchievementStackState extends State<AchievementStack> {
                 return AnimatedPositioned(
                   duration: const Duration(milliseconds: 300),
                   top: topOffset,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
+                  left: slideOffset,
+                  right: slideOffset,
+                  bottom: -topOffset,
                   child: AnimatedScale(
                     scale: scale,
                     duration: const Duration(milliseconds: 300),
                     child: Opacity(
-                      opacity: 1.0 - (revIndex * 0.3),
+                      opacity: 1.0 - (revIndex * 0.15),
                       child: Container(
                         padding: const EdgeInsets.all(15),
-                        decoration:
-                            AppColors.glassDecoration(opacity: 0.1, blur: 20)
-                                .copyWith(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(25),
                           border: Border.all(
-                              color: (isUnlocked
-                                      ? ach['color'] as Color
-                                      : Colors.white)
-                                  .withOpacity(0.2)),
-                          gradient: LinearGradient(
-                            colors: [
-                              (isUnlocked
-                                      ? ach['color'] as Color
-                                      : Colors.white)
-                                  .withOpacity(0.1),
-                              Colors.transparent,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                            color: (isUnlocked
+                                    ? ach['color'] as Color
+                                    : Colors.white)
+                                .withOpacity(isUnlocked ? 0.6 : 0.3),
+                            width: 1.5,
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.3),
+                              blurRadius: 15,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              ach['icon'],
-                              color: isUnlocked
-                                  ? ach['color']
-                                  : Colors.white.withOpacity(0.1),
-                              size: 40,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              ach['label'],
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              padding: EdgeInsets.all(revIndex == 0 ? 0 : 10),
+                              child: Icon(
+                                ach['icon'],
                                 color: isUnlocked
-                                    ? Colors.white
-                                    : Colors.white.withOpacity(0.2),
+                                    ? ach['color']
+                                    : Colors.white.withOpacity(0.4),
+                                size: revIndex == 0 ? 40 : 50,
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              ach['desc'],
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.white
-                                    .withOpacity(isUnlocked ? 0.5 : 0.1),
+                            if (revIndex == 0) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                ach['label'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: isUnlocked
+                                      ? Colors.white
+                                      : Colors.white.withOpacity(0.5),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 4),
+                              Text(
+                                ach['desc'],
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.white
+                                      .withOpacity(isUnlocked ? 1.0 : 0.6),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

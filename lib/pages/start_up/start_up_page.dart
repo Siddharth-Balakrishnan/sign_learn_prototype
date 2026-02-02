@@ -14,17 +14,33 @@ class StartUpPage extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // Background Decorative Elements
+            // Background Decorative Elements - Improved
             Positioned(
-              top: -100,
-              right: -100,
+              top: -80,
+              right: -80,
               child: FadeInDown(
-                duration: const Duration(seconds: 2),
+                duration: const Duration(seconds: 3),
                 child: Container(
-                  width: 300,
-                  height: 300,
+                  width: 350,
+                  height: 350,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: AppColors.primary.withOpacity(0.08),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+
+            Positioned(
+              bottom: -120,
+              left: -120,
+              child: FadeInUp(
+                duration: const Duration(seconds: 3),
+                child: Container(
+                  width: 400,
+                  height: 400,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withOpacity(0.05),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -35,26 +51,32 @@ class StartUpPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  ZoomIn(
+                  FadeInDown(
                     duration: const Duration(seconds: 1),
                     child: Container(
-                      width: 180,
-                      height: 180,
+                      width: 200,
+                      height: 200,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         boxShadow: AppColors.glowShadow(AppColors.primary),
+                        border:
+                            Border.all(color: Colors.white.withOpacity(0.05)),
                       ),
                       child: ClipOval(
                         child: Image.asset(
                           "assets/images/StartUp/sign_lang_logo.png",
                           fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(Icons.sign_language_rounded,
+                                size: 80, color: Colors.white);
+                          },
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 50),
                   FadeInUp(
-                    delay: const Duration(milliseconds: 500),
+                    delay: const Duration(milliseconds: 400),
                     child: Column(
                       children: [
                         const Text(
@@ -62,21 +84,22 @@ class StartUpPage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 48,
+                            fontSize: 52,
                             fontFamily: 'Poppins',
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 2,
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         Text(
                           'Master the art of silence',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withOpacity(0.6),
                             fontSize: 18,
                             fontFamily: 'Poppins',
-                            letterSpacing: 0.5,
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w300,
                           ),
                         ),
                       ],
@@ -91,7 +114,7 @@ class StartUpPage extends StatelessWidget {
               right: 40,
               bottom: 80,
               child: FadeInUp(
-                delay: const Duration(milliseconds: 1000),
+                delay: const Duration(milliseconds: 800),
                 child: GestureDetector(
                   onTap: () {
                     Navigator.pushNamed(context, '/startpage3');
@@ -100,19 +123,27 @@ class StartUpPage extends StatelessWidget {
                     height: 65,
                     decoration: BoxDecoration(
                       gradient: AppColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(20),
                       boxShadow: AppColors.glowShadow(AppColors.primary),
                     ),
                     child: const Center(
-                      child: Text(
-                        'Get Started',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Get Started',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Icon(Icons.arrow_forward_rounded,
+                              color: Colors.white),
+                        ],
                       ),
                     ),
                   ),
