@@ -45,6 +45,8 @@ dependencies:
   onnxruntime: ^1.4.1
   camera: ^0.11.0+2
   fluentui_system_icons: ^1.1.273
+  animate_do: ^4.2.0
+  flutter_staggered_animations: ^1.1.1
 
 
 dev_dependencies:
@@ -78,19 +80,19 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-  - assets/jsonFile/
-  - assets/jsonFile/videolist.json
-  - assets/jsonFile/lesson_data.json
-  - assets/images/SignLangVector.png
-  - assets/icon/icon.png
-  - images/account.png
-  - assets/images/apple.png
-  - images/google.png
-  - images/welcome_screen.png
-  - assets/images/start_pages/3/woman_with_laptop.png
-  - assets/images/StartUp/sign_learn_logo.png
-  - assets/images/StartUp/sign_lang_logo.png
-  - assets/ai/model/best.onnx
+    - assets/jsonFile/
+    - assets/jsonFile/videolist.json
+    - assets/jsonFile/lesson_data.json
+    - assets/images/
+    - assets/icon/icon.png
+    - images/account.png
+    - assets/images/apple.png
+    - images/google.png
+    - images/welcome_screen.png
+    - assets/images/start_pages/3/woman_with_laptop.png
+    - assets/images/StartUp/sign_learn_logo.png
+    - assets/images/StartUp/sign_lang_logo.png
+    - assets/ai/model/best.onnx
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

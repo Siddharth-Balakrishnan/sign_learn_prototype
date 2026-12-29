@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sign_learn_prototype/services/database.dart';
+import 'package:sign_learn_prototype/theme/app_theme.dart';
+import 'package:animate_do/animate_do.dart';
 
 class LessonPage extends StatefulWidget {
   final String lessonTitle;
@@ -43,9 +45,12 @@ class _LessonPageState extends State<LessonPage> {
       await DatabaseService().completeLesson(user!.uid, _lessonData!['id']);
       setState(() => _isCompleted = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Lesson Completed! +100 XP"),
-          backgroundColor: Colors.green,
+        SnackBar(
+          content: const Text("Lesson Completed! +100 XP"),
+          backgroundColor: Colors.greenAccent[700],
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       );
     }
@@ -56,11 +61,7 @@ class _LessonPageState extends State<LessonPage> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFA8D5FF), Color(0xFF4695F1)],
-          ),
+          gradient: AppColors.backgroundGradient,
         ),
         child: SafeArea(
           child: Column(
@@ -74,10 +75,12 @@ class _LessonPageState extends State<LessonPage> {
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withOpacity(0.05),
                           shape: BoxShape.circle,
+                          border:
+                              Border.all(color: Colors.white.withOpacity(0.1)),
                         ),
                         child: const Icon(Icons.arrow_back_ios_new_rounded,
                             color: Colors.white, size: 20),
@@ -85,13 +88,15 @@ class _LessonPageState extends State<LessonPage> {
                     ),
                     const SizedBox(width: 20),
                     Expanded(
-                      child: Text(
-                        widget.lessonTitle,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontFamily: 'Poppins',
+                      child: FadeInLeft(
+                        child: Text(
+                          widget.lessonTitle,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontFamily: 'Poppins',
+                          ),
                         ),
                       ),
                     ),
@@ -104,7 +109,7 @@ class _LessonPageState extends State<LessonPage> {
                 child: Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(40),
                       topRight: Radius.circular(40),
@@ -113,7 +118,7 @@ class _LessonPageState extends State<LessonPage> {
                   child: _isLoading
                       ? const Center(
                           child: CircularProgressIndicator(
-                              color: Color(0xFF4695F1)))
+                              color: AppColors.primary))
                       : _lessonData == null
                           ? _buildEmptyState()
                           : _buildLessonContent(),
@@ -131,18 +136,25 @@ class _LessonPageState extends State<LessonPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.auto_stories_rounded, size: 80, color: Colors.grey[300]),
-          const SizedBox(height: 20),
-          Text(
+          Icon(Icons.auto_stories_rounded,
+              size: 80, color: Colors.white.withOpacity(0.1)),
+          const SizedBox(height: 24),
+          const Text(
             "Content Coming Soon!",
             style: TextStyle(
-                fontSize: 18, color: Colors.grey[500], fontFamily: 'Poppins'),
+                fontSize: 20,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Poppins'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             "We are currently crafting this lesson for you.",
+            textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 14, color: Colors.grey[400], fontFamily: 'Poppins'),
+                fontSize: 14,
+                color: Colors.white.withOpacity(0.5),
+                fontFamily: 'Poppins'),
           ),
         ],
       ),
@@ -150,115 +162,130 @@ class _LessonPageState extends State<LessonPage> {
   }
 
   Widget _buildLessonContent() {
-    List steps = _lessonData!['steps'] ?? [];
+    List modules = _lessonData!['steps'] ?? [];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _lessonData!['description'] ??
-                "Learn the fundamentals of sign language.",
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey[700],
-              height: 1.6,
-              fontFamily: 'Poppins',
+          FadeInUp(
+            duration: const Duration(milliseconds: 600),
+            child: Text(
+              _lessonData!['description'] ??
+                  "Learn the fundamentals of sign language.",
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white.withOpacity(0.7),
+                height: 1.6,
+                fontFamily: 'Poppins',
+              ),
+            ),
+          ),
+          const SizedBox(height: 40),
+          FadeInUp(
+            duration: const Duration(milliseconds: 600),
+            delay: const Duration(milliseconds: 200),
+            child: const Text(
+              "Modules",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                fontFamily: 'Poppins',
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          ...modules.asMap().entries.map((entry) {
+            int idx = entry.key;
+            var module = entry.value;
+            return FadeInUp(
+              duration: const Duration(milliseconds: 600),
+              delay: Duration(milliseconds: 300 + (idx * 100)),
+              child:
+                  _buildModuleItem(idx + 1, module['title'], module['content']),
+            );
+          }),
+          const SizedBox(height: 48),
+
+          // Complete Button
+          FadeInUp(
+            duration: const Duration(milliseconds: 600),
+            delay: Duration(milliseconds: 400 + (modules.length * 100)),
+            child: GestureDetector(
+              onTap: _markAsCompleted,
+              child: Container(
+                height: 65,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: _isCompleted
+                      ? const LinearGradient(
+                          colors: [Colors.green, Colors.teal])
+                      : AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: _isCompleted
+                      ? [
+                          BoxShadow(
+                              color: Colors.green.withOpacity(0.3),
+                              blurRadius: 15,
+                              offset: const Offset(0, 8))
+                        ]
+                      : AppColors.glowShadow(AppColors.primary),
+                ),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                          _isCompleted
+                              ? Icons.check_circle_rounded
+                              : Icons.workspace_premium_rounded,
+                          color: Colors.white),
+                      const SizedBox(width: 12),
+                      Text(
+                        _isCompleted ? "Lesson Completed" : "Mark as Completed",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins',
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 30),
-          const Text(
-            "Curriculum",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2D3142),
-              fontFamily: 'Poppins',
-            ),
-          ),
-          const SizedBox(height: 20),
-          ...steps.asMap().entries.map((entry) {
-            int idx = entry.key;
-            var step = entry.value;
-            return _buildStepItem(idx + 1, step['title'], step['content']);
-          }),
-          const SizedBox(height: 40),
-
-          // Complete Button
-          GestureDetector(
-            onTap: _markAsCompleted,
-            child: Container(
-              height: 60,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: _isCompleted
-                      ? [Colors.green[400]!, Colors.green[600]!]
-                      : [const Color(0xFF4695F1), const Color(0xFF3B82F6)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                        (_isCompleted ? Colors.green : const Color(0xFF4695F1))
-                            .withOpacity(0.3),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                  )
-                ],
-              ),
-              child: Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                        _isCompleted
-                            ? Icons.check_circle_rounded
-                            : Icons.workspace_premium_rounded,
-                        color: Colors.white),
-                    const SizedBox(width: 10),
-                    Text(
-                      _isCompleted ? "Lesson Completed" : "Mark as Completed",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
         ],
       ),
     );
   }
 
-  Widget _buildStepItem(int index, String title, String content) {
+  Widget _buildModuleItem(int index, String title, String content) {
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey[200]!),
+        color: Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF4695F1).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.primary.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
-              "$index",
+              index < 10 ? "0$index" : "$index",
               style: const TextStyle(
-                color: Color(0xFF4695F1),
+                color: AppColors.primary,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'Poppins',
               ),
@@ -272,19 +299,19 @@ class _LessonPageState extends State<LessonPage> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2D3142),
+                    color: Colors.white,
                     fontFamily: 'Poppins',
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 8),
                 Text(
                   content,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
-                    height: 1.4,
+                    color: Colors.white.withOpacity(0.5),
+                    height: 1.5,
                     fontFamily: 'Poppins',
                   ),
                 ),

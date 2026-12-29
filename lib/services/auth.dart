@@ -1,26 +1,26 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:sign_learn_prototype/pages/home.dart';
 import 'package:sign_learn_prototype/services/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:the_apple_sign_in/the_apple_sign_in.dart';
 
-class AuthMethods{
-  final FirebaseAuth auth= FirebaseAuth.instance;
+class AuthMethods {
+  final FirebaseAuth auth = FirebaseAuth.instance;
 
-  getCurrentUser()async{
+  getCurrentUser() async {
     return await auth.currentUser;
   }
-
 
   signInWithGoogle(BuildContext context) async {
     try {
       final GoogleSignIn googleSignIn = GoogleSignIn();
-      final GoogleSignInAccount? googleSignInAccount = await googleSignIn.signIn();
+      final GoogleSignInAccount? googleSignInAccount =
+          await googleSignIn.signIn();
 
       if (googleSignInAccount != null) {
-        final GoogleSignInAuthentication googleSignInAuthentication = await googleSignInAccount.authentication;
+        final GoogleSignInAuthentication googleSignInAuthentication =
+            await googleSignInAccount.authentication;
 
         final AuthCredential credential = GoogleAuthProvider.credential(
           accessToken: googleSignInAuthentication.accessToken,
@@ -31,19 +31,11 @@ class AuthMethods{
         User? userDetails = result.user;
 
         if (userDetails != null) {
-          Map<String, dynamic> userInfoMap = {
-            "email": userDetails.email,
-            "name": userDetails.displayName,
-            "imgUrl": userDetails.photoURL,
-            "id": userDetails.uid,
-          };
-
           // Add user to Firestore or Realtime Database
-          await DatabaseMethods().addUser(userDetails.uid, userInfoMap).then((value) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => Home()),
-            );
+          await DatabaseService().syncUserProfile(userDetails, extraData: {
+            "name": userDetails.displayName,
+          }).then((value) {
+            Navigator.pushReplacementNamed(context, '/dashboard');
           });
         }
       } else {
@@ -57,7 +49,6 @@ class AuthMethods{
       ));
     }
   }
-
 
   Future<User> signInWithApple({List<Scope> scopes = const []}) async {
     final result = await TheAppleSignIn.performRequests(
@@ -93,4 +84,3 @@ class AuthMethods{
     }
   }
 }
-
